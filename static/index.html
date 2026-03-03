@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Leave Approval Assistant | OrangeHRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Left sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon"></span>
+          <span class="logo-text">AI Leave Assistant</span>
+        </div>
+        <p class="sidebar-tagline">OrangeHRM · Risk-aware decisions</p>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-dropdown">
+          <button type="button" class="nav-dropdown-trigger" id="overviewDropdownTrigger" aria-expanded="false" aria-controls="overviewDropdownMenu">
+            <span class="nav-icon">◉</span>
+            <span>Overview</span>
+            <span class="nav-dropdown-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-dropdown-menu" id="overviewDropdownMenu" role="menu">
+            <a href="#story1" class="nav-dropdown-item" data-section="story1" role="menuitem">Team Capacity</a>
+            <a href="#story2" class="nav-dropdown-item" data-section="story2" role="menuitem">Feature Timeline</a>
+            <a href="#story3" class="nav-dropdown-item" data-section="story3" role="menuitem">Composite Risk</a>
+            <a href="#story4" class="nav-dropdown-item" data-section="story4" role="menuitem">Policy Compliance</a>
+          </div>
+        </div>
+        <a href="#assistant" class="nav-item" data-section="assistant">
+          <span class="nav-icon">◆</span>
+          <span>AI Assistant</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="theme-badge">Logout</div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+      <header class="top-bar">
+        <h1 class="page-title" id="pageTitle">Overview</h1>
+      </header>
+
+      <div class="content-panels">
+        <!-- Overview -->
+        <section id="panel-overview" class="panel active">
+          <div class="hero">
+            <h2>AI Leave Approval Assistant</h2>
+            <p class="lead">Assist managers in making risk-aware leave decisions by analyzing HRM leave data, team availability, project feature timelines, and policy compliance.</p>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card orange">
+              <h3>Purpose</h3>
+              <p>The system analyzes leave requests against team capacity, feature delivery timelines, and release proximity to generate a risk score, recommendation (Approve / Review / Suggest Alternate), and explainable insights.</p>
+            </div>
+            <div class="info-card green">
+              <h3>Objectives</h3>
+              <ul>
+                <li>Assist managers in making risk-aware leave decisions</li>
+                <li>Prevent operational disruption from overlapping critical leave</li>
+                <li>Align leave approvals with feature delivery timelines</li>
+                <li>Provide an explainable AI recommendation</li>
+              </ul>
+            </div>
+          </div>
+          <div class="info-card full">
+            <h3>Scope at a glance</h3>
+            <p><strong>In scope:</strong> Leave detection, team capacity rules, feature timeline overlap, risk scoring, explanation generation, adjacent leave (±1 day), leave balance validation, high-risk feature and release week detection, alternate date suggestions.</p>
+            <p><strong>Out of scope:</strong> ML model training, historical behavioral learning, skill matrix, cross-team dependency, half-day leave, payroll, auto-approval, multi-country policy variations.</p>
+          </div>
+          <p class="cta-hint">Use the <a href="#assistant" class="inline-link">AI Assistant</a> to evaluate a leave request, or read the <a href="#story1" class="inline-link">stories</a> below for detailed behavior.</p>
+        </section>
+
+        <!-- AI Assistant -->
+        <section id="panel-assistant" class="panel">
+          <div class="card">
+            <h2>Date range & inputs</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>From date</label>
+                <input type="date" id="fromDate" required />
+              </div>
+              <div class="form-group">
+                <label>To date</label>
+                <input type="date" id="toDate" required />
+              </div>
+              <div class="form-group">
+                <label>Team name</label>
+                <input type="text" id="teamName" placeholder="e.g. Mobile, Integration" value="Default" />
+              </div>
+              <div class="form-group">
+                <label>Team size</label>
+                <input type="number" id="totalTeamMembers" min="1" value="3" />
+              </div>
+              <div class="form-group">
+                <label>Minimum required</label>
+                <input type="number" id="minimumRequired" min="1" value="1" />
+              </div>
+              <div class="form-group">
+                <label>Already approved leaves in window</label>
+                <input type="number" id="approvedLeavesInWindow" min="0" value="0" />
+              </div>
+              <div class="form-group">
+                <label>Leave balance (days, optional)</label>
+                <input type="number" id="leaveBalance" min="0" step="0.5" placeholder="Optional" />
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Projects & timelines (CSV)</h2>
+            <p class="hint">Upload a consolidated CSV: feature/project name, start/end dates, risk level, release date, team, assigned employees.</p>
+            <div class="form-row inline">
+              <input type="file" id="csvFile" accept=".csv" />
+              <button type="button" class="btn btn-secondary" id="uploadCsv">Upload CSV</button>
+            </div>
+            <div id="uploadStatus" class="status"></div>
+          </div>
+          <div class="card">
+            <h2>OrangeHRM Leave API</h2>
+            <p class="hint">Optional: fetch leave requests for the selected date range. Use Bearer token in header or env.</p>
+            <div class="form-group">
+              <label>Base URL</label>
+              <input type="url" id="orangehrmUrl" placeholder="https://your-instance.orangehrm.com" />
+            </div>
+            <div class="form-group">
+              <label>Access token (Bearer)</label>
+              <input type="password" id="orangehrmToken" placeholder="Optional – or set ORANGEHRM_ACCESS_TOKEN" />
+            </div>
+            <button type="button" class="btn btn-secondary" id="fetchLeaves">Fetch leave requests</button>
+            <div id="orangehrmStatus" class="status"></div>
+          </div>
+          <div class="card highlight">
+            <h2>AI Leave Predictor</h2>
+            <p class="hint">Get risk score, recommendation, and alternate date suggestions for the selected period.</p>
+            <button type="button" class="btn btn-primary btn-lg" id="predictBtn">Predict leave risk</button>
+            <div id="predictStatus" class="status"></div>
+            <div id="predictResult" class="result-box hidden">
+              <p class="result-purpose">Strategic decision support: risk score, recommendation, explanation, and data to align leave approvals with delivery.</p>
+              <div id="predictResultSummary"></div>
+              <div id="predictResultCharts" class="charts-row"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Story 1 -->
+        <section id="panel-story1" class="panel">
+          <div class="story-header">
+            <span class="story-badge">Story 1</span>
+            <h2>Team Capacity Evaluation</h2>
+          </div>
+          <div class="story-card">
+            <h3>User story</h3>
+            <p>As a Manager, I want the system to detect when critical team capacity is compromised, so that multiple essential team members are not on leave simultaneously during active feature development.</p>
+          </div>
+          <div class="story-card">
+            <h3>Preconditions</h3>
+            <p>A leave has been applied for or assigned. HRM system contains total team members, approved leaves during the requested window, and the requested leave. Team minimum capacity threshold is configured (e.g. Mobile team ≥ 1 developer).</p>
+          </div>
+          <div class="story-card">
+            <h3>Expected behavior</h3>
+            <p>When a leave request is submitted, the system retrieves leave period, employee team, and existing approved leaves; calculates available team members during the window; checks against the minimum capacity threshold; and generates a risk score, recommendation, and explanation.</p>
+          </div>
+          <div class="story-card">
+            <h3>Risk score model – Team capacity factor</h3>
+            <table class="spec-table">
+              <thead><tr><th>Condition</th><th>Risk contribution</th></tr></thead>
+              <tbody>
+                <tr><td>Capacity fully available</td><td>+0</td></tr>
+                <tr><td>Capacity reduced but ≥ minimum threshold</td><td>+20</td></tr>
+                <tr><td>Capacity equals minimum threshold</td><td>+40</td></tr>
+                <tr><td>Capacity below minimum threshold</td><td>+70</td></tr>
+              </tbody>
+            </table>
+            <p><strong>Risk levels:</strong> 0–30 Low → Approve; 31–60 Medium → Review; 61–100 High → Suggest Alternate.</p>
+          </div>
+          <div class="story-card suggestion">
+            <h3>Example suggestions</h3>
+            <p><strong>Low risk:</strong> “Approving leave for 5–7 March will not impact the Mobile team capacity. Safe to approve.”</p>
+            <p><strong>High risk with alternate:</strong> “Approving leave for 5–7 March will reduce the Mobile team below minimum capacity. Suggested Alternative: 12–14 March.”</p>
+          </div>
+        </section>
+
+        <!-- Story 2 -->
+        <section id="panel-story2" class="panel">
+          <div class="story-header">
+            <span class="story-badge">Story 2</span>
+            <h2>Feature Timeline & Risk Impact</h2>
+          </div>
+          <div class="story-card">
+            <h3>User story</h3>
+            <p>As a Manager, I want leave requests to be evaluated against active feature timelines and associated feature risk levels, so that product delivery deadlines are not jeopardized due to key resource unavailability.</p>
+          </div>
+          <div class="story-card">
+            <h3>Inputs</h3>
+            <p>Active feature list, feature start/end dates, feature date flexibility (Low/Medium/High), feature risk level (Low/Medium/High), release date, employee-to-feature assignment mapping.</p>
+          </div>
+          <div class="story-card">
+            <h3>Expected behavior</h3>
+            <p>System checks whether leave overlaps the active feature timeline, whether the feature is marked High Risk, and whether leave falls within 5 working days of a release. Risk score and recommendations are generated accordingly.</p>
+          </div>
+          <div class="story-card">
+            <h3>Risk score model – Feature timeline factor</h3>
+            <table class="spec-table">
+              <thead><tr><th>Condition</th><th>Risk contribution</th></tr></thead>
+              <tbody>
+                <tr><td>Leave outside any active feature window</td><td>+0</td></tr>
+                <tr><td>Leave overlaps active feature</td><td>+25</td></tr>
+                <tr><td>Leave overlaps High Risk feature</td><td>+50</td></tr>
+                <tr><td>Leave within 5 working days of release</td><td>+70</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="story-card suggestion">
+            <h3>Example</h3>
+            <p><strong>High risk – release week:</strong> “The requested leave period falls within 5 working days of the scheduled release for ‘Core Authentication Revamp’. Manager intervention required.”</p>
+          </div>
+        </section>
+
+        <!-- Story 3 -->
+        <section id="panel-story3" class="panel">
+          <div class="story-header">
+            <span class="story-badge">Story 3</span>
+            <h2>Composite Risk Evaluation</h2>
+          </div>
+          <div class="story-card">
+            <h3>User story</h3>
+            <p>As a Manager, I want leave requests to be evaluated using both team capacity and feature timeline risk scores, so that the final risk rating and recommendation reflect the combined operational and project impact.</p>
+          </div>
+          <div class="story-card">
+            <h3>Calculation logic</h3>
+            <table class="spec-table">
+              <thead><tr><th>Situation</th><th>Output</th></tr></thead>
+              <tbody>
+                <tr><td>Both Capacity & Timeline scores exist</td><td>Final Score = Average(Capacity Risk, Timeline Risk)</td></tr>
+                <tr><td>Only Capacity score exists</td><td>Final Score = Capacity Risk Score</td></tr>
+                <tr><td>Only Timeline score exists</td><td>Final Score = Timeline Risk Score</td></tr>
+                <tr><td>Neither score exists</td><td>No recommendation</td></tr>
+              </tbody>
+            </table>
+            <p><strong>Risk levels:</strong> 0–30 Low → Approve; 31–60 Medium → Review; 61–100 High → Suggest Alternate.</p>
+          </div>
+          <div class="story-card suggestion">
+            <h3>Example – high risk, no alternate</h3>
+            <p>“High Risk (78/100). Approving leave for 5–7 March will reduce the Mobile team below minimum capacity and overlap with the high-risk feature timeline. No lower-risk alternative dates were identified. Manager intervention required.”</p>
+          </div>
+        </section>
+
+        <!-- Story 4 -->
+        <section id="panel-story4" class="panel">
+          <div class="story-header">
+            <span class="story-badge">Story 4</span>
+            <h2>Policy Compliance Validation</h2>
+          </div>
+          <div class="story-card">
+            <h3>User story</h3>
+            <p>As a Manager, I want the system to validate leave against basic company policies, so that policy violations are flagged automatically.</p>
+          </div>
+          <div class="story-card">
+            <h3>Checks</h3>
+            <ul>
+              <li><strong>Leave balance sufficiency</strong> – Insufficient balance increases risk; recommendation can show “Policy Risk – Insufficient Leave Balance.”</li>
+              <li><strong>Overlapping leave</strong> – System blocks duplicate leave; recommendation = Reject.</li>
+              <li><strong>Adjacent leave (±1 day)</strong> – Risk increases moderately; explanation indicates an extended leave pattern.</li>
+            </ul>
+          </div>
+          <div class="story-card">
+            <h3>Acceptance criteria</h3>
+            <p><strong>Happy path:</strong> Leave balance sufficient, no overlap, no adjacent leave violation; risk score not impacted.</p>
+            <p><strong>Sad path:</strong> Insufficient balance or adjacent leave increases risk/explanation; overlapping leave leads to Reject.</p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="main-footer">
+        <p>AI Leave Approval Assistant – Aligns with OrangeHRM leave workflows. Not a substitute for manager judgment.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

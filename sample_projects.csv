@@ -1,0 +1,9 @@
+feature_name,feature_start,feature_end,feature_risk_level,release_date,team,assigned_employees
+Mobile UI Enhancement,2026-02-01,2026-03-15,Low,,Mobile,934;105;402
+Payment Gateway Upgrade,2026-02-10,2026-03-25,High,2026-03-28,Integration,105;201;502
+Core Authentication Revamp,2026-02-15,2026-03-28,High,2026-03-30,Enterprise Core,934;201;235
+Dashboard Analytics,2026-02-20,2026-03-20,Medium,,Mobile,105;402;501
+API Rate Limiting,2026-03-01,2026-03-31,High,2026-04-05,Integration,201;502;934
+Reporting Module,2026-02-25,2026-03-18,Low,,Enterprise Core,235;401;105
+Security Hardening,2026-03-05,2026-03-25,High,2026-03-27,Integration,934;201;502;105
+Notification Service,2026-02-28,2026-03-22,Medium,,Mobile,402;501;934
